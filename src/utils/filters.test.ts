@@ -25,6 +25,7 @@ import {
   filterVideos,
   formatQuoteWhatsAppMessage,
   isHomepageVideosDistinct,
+  isSearchCrawlerUserAgent,
   validateQuoteForm,
 } from './filters';
 
@@ -226,3 +227,26 @@ test('QR payloads and QRCode generator produce valid scannable vCard and contact
   assert.ok(dataUrl.startsWith('data:image/png;base64,'));
   assert.ok(dataUrl.length > 500);
 });
+
+test('SEO metadata, canonical URL, sitemap.xml, robots.txt, and crawler helper are configured properly', () => {
+  assert.equal(isSearchCrawlerUserAgent('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'), true);
+  assert.equal(isSearchCrawlerUserAgent('Google-InspectionTool/1.0'), true);
+  assert.equal(isSearchCrawlerUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0'), false);
+
+  const root = process.cwd();
+  const indexHtml = fs.readFileSync(path.resolve(root, 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes('<link rel="canonical" href="https://mahmoud-shaaban.ai.studio/" />'));
+  assert.ok(indexHtml.includes('AanI9OB8FVssGBAAGwoBt9hPLPsYwsh8Chks8ckG_FE'));
+  assert.ok(indexHtml.includes('name="twitter:image"'));
+  assert.ok(indexHtml.includes('property="og:url" content="https://mahmoud-shaaban.ai.studio/"'));
+  assert.ok(!indexHtml.includes('run.app'));
+
+  const sitemap = fs.readFileSync(path.resolve(root, 'public', 'sitemap.xml'), 'utf8');
+  assert.ok(sitemap.includes('<loc>https://mahmoud-shaaban.ai.studio/</loc>'));
+  assert.ok(!sitemap.includes('run.app'));
+
+  const robots = fs.readFileSync(path.resolve(root, 'public', 'robots.txt'), 'utf8');
+  assert.ok(robots.includes('Allow: /'));
+  assert.ok(robots.includes('Sitemap: https://mahmoud-shaaban.ai.studio/sitemap.xml'));
+});
+

@@ -19,6 +19,7 @@ import {
   BUSINESS_PHONE_DISPLAY,
   buildWhatsAppUrl,
   formatQuoteWhatsAppMessage,
+  isSearchCrawlerUserAgent,
   type QuoteFormData,
   validateQuoteForm,
 } from './utils/filters';
@@ -34,7 +35,7 @@ const SECTION_IDS: SectionId[] = [
 ];
 
 const SECTION_TITLES: Record<SectionId, string> = {
-  home: 'مهندس محمود شعبان للدعاية والإعلان – تصميم وتصنيع الحروف المضيئة واليفط الحديثة',
+  home: 'مهندس محمود شعبان للدعاية والإعلان | حروف LED وواجهات بني مزار',
   'manufacturing-video': 'التصنيع والخامات الفاخرة – مهندس محمود شعبان للدعاية والإعلان',
   services: 'الخدمات (15 قسماً) – مهندس محمود شعبان للدعاية والإعلان',
   'letters-gallery': 'موسوعة الحروف الإعلانية (27 نوعاً) – مهندس محمود شعبان للدعاية والإعلان',
@@ -48,7 +49,7 @@ function shouldAutoSkipIntro(): boolean {
     return false;
   }
   const params = new URLSearchParams(window.location.search);
-  return params.get('autostart') === '1';
+  return params.get('autostart') === '1' || isSearchCrawlerUserAgent();
 }
 
 export default function App() {

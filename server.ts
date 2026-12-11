@@ -173,6 +173,36 @@ export function createApp(options?: { dataDir?: string }) {
     next();
   }
 
+  function sendPublicOrDistFile(res: Response, fileName: string, contentType: string) {
+    const publicCandidate = resolveConfinedFilePath(PUBLIC_DIR, fileName);
+    if (fs.existsSync(publicCandidate)) {
+      res.type(contentType).sendFile(publicCandidate);
+      return;
+    }
+    const distCandidate = resolveConfinedFilePath(DIST_DIR, fileName);
+    if (fs.existsSync(distCandidate)) {
+      res.type(contentType).sendFile(distCandidate);
+      return;
+    }
+    res.status(404).end();
+  }
+
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    sendPublicOrDistFile(res, 'robots.txt', 'text/plain; charset=utf-8');
+  });
+
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    sendPublicOrDistFile(res, 'sitemap.xml', 'application/xml; charset=utf-8');
+  });
+
+  app.get('/favicon.svg', (_req: Request, res: Response) => {
+    sendPublicOrDistFile(res, 'favicon.svg', 'image/svg+xml; charset=utf-8');
+  });
+
+  app.get('/index.html', (_req: Request, res: Response) => {
+    res.redirect(301, '/');
+  });
+
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true, service: 'mahmoud-shaban-signage' });
   });
@@ -487,25 +517,6 @@ async function startServer() {
   const app = createApp();
   const isProd = process.env.NODE_ENV === 'production';
 
-  // Explicit SEO root files (work reliably in both dev and production)
-  app.get('/robots.txt', (_req: Request, res: Response) => {
-    const robotsPath = resolveConfinedFilePath(PUBLIC_DIR, 'robots.txt');
-    if (fs.existsSync(robotsPath)) {
-      res.type('text/plain; charset=utf-8').sendFile(robotsPath);
-      return;
-    }
-    res.status(404).end();
-  });
-
-  app.get('/sitemap.xml', (_req: Request, res: Response) => {
-    const sitemapPath = resolveConfinedFilePath(PUBLIC_DIR, 'sitemap.xml');
-    if (fs.existsSync(sitemapPath)) {
-      res.type('application/xml; charset=utf-8').sendFile(sitemapPath);
-      return;
-    }
-    res.status(404).end();
-  });
-
   const uploadedVideosDir = path.resolve(PUBLIC_DIR, 'uploads', 'videos');
   app.use(
     '/uploads/videos',
@@ -525,7 +536,11 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(DIST_DIR));
-    app.get('*', (_req: Request, res: Response) => {
+    app.get('*', (req: Request, res: Response) => {
+      if (/\.(?:ico|png|jpe?g|webp|gif|svg|mp4|webm|woff2?|ttf|css|js|map|xml|txt|json)$/i.test(req.path)) {
+        res.status(404).end();
+        return;
+      }
       res.sendFile(resolveConfinedFilePath(DIST_DIR, 'index.html'));
     });
   }

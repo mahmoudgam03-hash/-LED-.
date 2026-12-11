@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /assets/
+Allow: /uploads/
 Disallow: /api/
 
 Sitemap: https://mahmoud-shaaban.ai.studio/sitemap.xml

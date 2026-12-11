@@ -240,6 +240,25 @@ test('Express HTTP routes enforce headers, auth boundaries, threat blocking, and
       body: JSON.stringify({ reset: true }),
     });
     assert.equal(unauthVideoUpdate.status, 401);
+
+    // 7. SEO & Crawlability endpoints serve proper MIME types and canonical redirect
+    const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+    assert.equal(robotsRes.status, 200);
+    assert.ok((robotsRes.headers.get('content-type') || '').includes('text/plain'));
+    assert.ok((await robotsRes.text()).includes('https://mahmoud-shaaban.ai.studio/sitemap.xml'));
+
+    const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+    assert.equal(sitemapRes.status, 200);
+    assert.ok((sitemapRes.headers.get('content-type') || '').includes('application/xml'));
+    assert.ok((await sitemapRes.text()).includes('<loc>https://mahmoud-shaaban.ai.studio/</loc>'));
+
+    const faviconRes = await fetch(`${baseUrl}/favicon.svg`);
+    assert.equal(faviconRes.status, 200);
+    assert.ok((faviconRes.headers.get('content-type') || '').includes('image/svg+xml'));
+
+    const indexRedirectRes = await fetch(`${baseUrl}/index.html`, { redirect: 'manual' });
+    assert.equal(indexRedirectRes.status, 301);
+    assert.equal(indexRedirectRes.headers.get('location'), '/');
   } finally {
     server.close();
     fs.rmSync(httpTestDir, { recursive: true, force: true });

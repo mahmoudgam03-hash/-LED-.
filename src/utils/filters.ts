@@ -149,3 +149,14 @@ export function formatQuoteWhatsAppMessage(form: QuoteFormData): string {
     `ملاحظات: ${form.notes.trim() || 'لا توجد'}`,
   ].join('\n');
 }
+
+export function isSearchCrawlerUserAgent(userAgent?: string): boolean {
+  const ua =
+    userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  if (!ua) {
+    return false;
+  }
+  return /googlebot|google-inspectiontool|adsbot-google|storebot-google|bingbot|yandexbot|duckduckbot|slurp|baiduspider|facebookexternalhit|twitterbot|whatsapp|linkedinbot/i.test(
+    ua
+  );
+}

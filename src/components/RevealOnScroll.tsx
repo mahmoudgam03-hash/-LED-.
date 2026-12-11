@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { isSearchCrawlerUserAgent } from '../utils/filters';
 
 interface RevealOnScrollProps {
   children: React.ReactNode;
@@ -8,7 +9,11 @@ interface RevealOnScrollProps {
 export const RevealOnScroll: React.FC<RevealOnScrollProps> = ({ children, className = '' }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+    if (
+      typeof window === 'undefined' ||
+      typeof IntersectionObserver === 'undefined' ||
+      isSearchCrawlerUserAgent()
+    ) {
       return true;
     }
     return false;
