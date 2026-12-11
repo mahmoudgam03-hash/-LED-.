@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://ais-pre-otumcpnzqg2te7irzi6u3a-164318137833.europe-west1.run.app/sitemap.xml
+Sitemap: https://mahmoud-shaaban.ai.studio/sitemap.xml
